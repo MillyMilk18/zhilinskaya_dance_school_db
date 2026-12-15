@@ -1,0 +1,48 @@
+Limit  (cost=5.30..5.31 rows=5 width=91) (actual time=0.092..0.100 rows=5.00 loops=1)
+  Buffers: shared hit=4
+  ->  Sort  (cost=5.30..5.32 rows=7 width=91) (actual time=0.091..0.097 rows=5.00 loops=1)
+        Sort Key: (sum(m.revenue)) DESC, s.name COLLATE "C"
+        Sort Method: quicksort  Memory: 17kB
+        Buffers: shared hit=4
+        ->  HashAggregate  (cost=5.08..5.20 rows=7 width=91) (actual time=0.080..0.088 rows=6.00 loops=1)
+              Group Key: s.name
+              Batches: 1  Memory Usage: 32kB
+              Buffers: shared hit=4
+              ->  Hash Join  (cost=3.86..5.03 rows=7 width=59) (actual time=0.061..0.075 rows=7.00 loops=1)
+                    Hash Cond: (g.style_id = s.style_id)
+                    Buffers: shared hit=4
+                    ->  Hash Join  (cost=2.63..3.77 rows=7 width=44) (actual time=0.045..0.055 rows=7.00 loops=1)
+                          Hash Cond: (g.group_id = m.group_id)
+                          Buffers: shared hit=3
+                          ->  Seq Scan on groups g  (cost=0.00..1.10 rows=10 width=8) (actual time=0.002..0.004 rows=10.00 loops=1)
+                                Buffers: shared hit=1
+                          ->  Hash  (cost=2.55..2.55 rows=7 width=44) (actual time=0.041..0.044 rows=7.00 loops=1)
+                                Buckets: 1024  Batches: 1  Memory Usage: 5kB
+                                Buffers: shared hit=2
+                                ->  Subquery Scan on m  (cost=2.39..2.55 rows=7 width=44) (actual time=0.031..0.040 rows=7.00 loops=1)
+                                      Buffers: shared hit=2
+                                      ->  HashAggregate  (cost=2.39..2.48 rows=7 width=44) (actual time=0.030..0.036 rows=7.00 loops=1)
+                                            Group Key: e.group_id
+                                            Batches: 1  Memory Usage: 32kB
+                                            Buffers: shared hit=2
+                                            ->  Hash Join  (cost=1.20..2.34 rows=7 width=9) (actual time=0.013..0.022 rows=7.00 loops=1)
+                                                  Hash Cond: (e.enrollment_id = p.enrollment_id)
+                                                  Buffers: shared hit=2
+                                                  ->  Seq Scan on enrollments e  (cost=0.00..1.10 rows=10 width=8) (actual time=0.002..0.004 rows=10.00 loops=1)
+                                                        Buffers: shared hit=1
+                                                  ->  Hash  (cost=1.11..1.11 rows=7 width=9) (actual time=0.009..0.009 rows=7.00 loops=1)
+                                                        Buckets: 1024  Batches: 1  Memory Usage: 5kB
+                                                        Buffers: shared hit=1
+                                                        ->  Seq Scan on payments p  (cost=0.00..1.11 rows=7 width=9) (actual time=0.003..0.006 rows=7.00 loops=1)
+                                                              Filter: (status = 'paid'::text)
+                                                              Rows Removed by Filter: 2
+                                                              Buffers: shared hit=1
+                    ->  Hash  (cost=1.10..1.10 rows=10 width=19) (actual time=0.014..0.014 rows=10.00 loops=1)
+                          Buckets: 1024  Batches: 1  Memory Usage: 5kB
+                          Buffers: shared hit=1
+                          ->  Seq Scan on styles s  (cost=0.00..1.10 rows=10 width=19) (actual time=0.006..0.009 rows=10.00 loops=1)
+                                Buffers: shared hit=1
+Planning:
+  Buffers: shared hit=12
+Planning Time: 0.253 ms
+Execution Time: 0.144 ms
